@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Новый выпуск — Редакционный портфель</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header class="header">
+    <div class="header-inner">
+        <div class="header-title">Редакционный портфель</div>
+        <nav class="header-nav">
+            <a href="/">Рабочий стол</a>
+            <a href="/articles">Статьи</a>
+            <a href="/authors">Авторы</a>
+            <a href="/rubrics">Рубрики</a>
+            <a href="/issues" class="active">Выпуски</a>
+            <a href="/logout">Выйти</a>
+        </nav>
+    </div>
+</header>
+
+<div class="container">
+    <h1 class="page-title">Новый выпуск</h1>
+
+    <div class="card">
+        <form th:action="@{/issues}" th:object="${issue}" method="post">
+            <div class="form-group">
+                <label>Номер выпуска</label>
+                <input type="number" th:field="*{issueNumber}" class="form-control"
+                       placeholder="1, 2, 3 или 4" required min="1" max="4">
+            </div>
+
+            <div class="form-group">
+                <label>Год</label>
+                <input type="number" th:field="*{year}" class="form-control"
+                       placeholder="2026" required min="2020" max="2030">
+            </div>
+
+            <div class="form-group">
+                <label>Дата выхода (план)</label>
+                <input type="date" th:field="*{publicationDate}" class="form-control">
+            </div>
+
+            <div class="form-group">
+                <label>Описание</label>
+                <textarea th:field="*{description}" class="form-control"
+                          placeholder="Например: Первый выпуск 2026 года, посвящён изменениям в ГК РФ"></textarea>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Создать</button>
+                <a href="/issues" class="btn btn-sm btn-link">Отмена</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="footer">
+    АНО «Правовое просвещение» &copy; 2026
+</div>
+</body>
+</html>

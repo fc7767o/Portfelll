@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${author.id == null ? 'Новый автор' : 'Редактирование автора'}">Автор</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header class="header">
+    <div class="header-inner">
+        <div class="header-title">Редакционный портфель</div>
+        <nav class="header-nav">
+            <a href="/">Рабочий стол</a>
+            <a href="/articles">Статьи</a>
+            <a href="/authors" class="active">Авторы</a>
+            <a href="/rubrics">Рубрики</a>
+            <a href="/issues">Выпуски</a>
+            <a href="/logout">Выйти</a>
+        </nav>
+    </div>
+</header>
+
+<div class="container">
+    <h1 class="page-title" th:text="${author.id == null ? 'Новый автор' : 'Редактирование автора'}">Автор</h1>
+
+    <div class="card">
+        <form th:action="${author.id == null ? '/authors' : '/authors/' + author.id}"
+              th:object="${author}" method="post">
+            <div class="form-group">
+                <label>ФИО</label>
+                <input type="text" th:field="*{fullName}" class="form-control"
+                       placeholder="Иванов Иван Иванович" required>
+            </div>
+
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" th:field="*{email}" class="form-control"
+                       placeholder="ivanov@mail.ru" required>
+            </div>
+
+            <div class="form-group">
+                <label>Телефон</label>
+                <input type="text" th:field="*{phone}" class="form-control"
+                       placeholder="+7-900-111-22-33">
+            </div>
+
+            <div class="form-group">
+                <label>Биография</label>
+                <textarea th:field="*{bio}" class="form-control"
+                          placeholder="Краткая информация об авторе"></textarea>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Сохранить</button>
+                <a href="/authors" class="btn btn-sm btn-link">Отмена</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="footer">
+    АНО «Правовое просвещение» &copy; 2026
+</div>
+</body>
+</html>

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мои статьи — Редакционный портфель</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header class="header">
+    <div class="header-inner">
+        <div class="header-title">Редакционный портфель</div>
+        <nav class="header-nav">
+            <a href="/">Рабочий стол</a>
+            <a sec:authorize="hasRole('EDITOR')" href="/articles">Статьи</a>
+            <a href="/articles/my" class="active">Мои статьи</a>
+            <a sec:authorize="hasRole('EDITOR')" href="/authors">Авторы</a>
+            <a sec:authorize="hasRole('EDITOR')" href="/rubrics">Рубрики</a>
+            <a sec:authorize="hasRole('EDITOR')" href="/issues">Выпуски</a>
+            <a href="/logout">Выйти</a>
+        </nav>
+    </div>
+</header>
+
+<div class="container">
+    <h1 class="page-title">Мои статьи</h1>
+
+    <a href="/articles/new" class="btn btn-primary" style="margin-bottom: 16px;">+ Новая статья</a>
+
+    <div class="card">
+        <div th:if="${articles == null or articles.isEmpty()}" class="empty-state">
+            <div class="empty-state-icon">📝</div>
+            <p>У вас пока нет статей</p>
+            <a href="/articles/new" class="btn btn-primary" style="margin-top: 10px;">Написать первую</a>
+        </div>
+
+        <div th:if="${articles != null and !articles.isEmpty()}">
+            <div class="table-container">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Название</th>
+                        <th>Рубрика</th>
+                        <th>Статус</th>
+                        <th>Изменено</th>
+                        <th>Действия</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="article : ${articles}">
+                        <td data-label="Название">
+                            <strong th:text="${article.title}">Название</strong>
+                        </td>
+                        <td data-label="Рубрика" th:text="${article.rubric.name}">Рубрика</td>
+                        <td data-label="Статус">
+            <span class="badge"
+                  th:classappend="${article.status == 'Черновик' ? 'badge-draft'
+                      : (article.status == 'На проверке' ? 'badge-review'
+                      : (article.status == 'Требует доработки' ? 'badge-rework'
+                      : (article.status == 'Готово к публикации' ? 'badge-ready'
+                      : 'badge-published')))}"
+                  th:text="${article.status}">Статус</span>
+                        </td>
+                        <td data-label="Изменено" th:text="${#temporals.format(article.updatedAt, 'dd.MM.yyyy')}">01.01.2026</td>
+                        <td data-label="Действия">
+                            <div class="actions">
+                                <a th:href="@{/articles/{id}/edit(id=${article.id})}" class="btn btn-sm btn-primary">Ред.</a>
+                                <form th:if="${article.status == 'Черновик' or article.status == 'Требует доработки'}"
+                                      th:action="@{/articles/{id}/submit(id=${article.id})}" method="post" style="display:inline">
+                                    <button type="submit" class="btn btn-sm btn-success">На проверку</button>
+                                </form>
+                                <form th:action="@{/articles/{id}/delete(id=${article.id})}" method="post" style="display:inline"
+                                      onsubmit="return confirm('Удалить?')">
+                                    <button type="submit" class="btn btn-sm btn-danger">Удалить</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="footer">
+    АНО «Правовое просвещение» &copy; 2026
+</div>
+</body>
+</html>

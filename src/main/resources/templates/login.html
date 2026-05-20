@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Вход — Редакционный портфель</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="login-container">
+    <div class="login-box">
+        <div class="login-logo">АНО «Правовое просвещение»</div>
+        <div class="login-subtitle">Редакционный портфель</div>
+
+        <div th:if="${param.error}" class="alert alert-error">
+            Неверный email или пароль. Попробуйте ещё раз.
+        </div>
+        <div th:if="${param.logout}" class="alert alert-success">
+            Вы вышли из системы.
+        </div>
+        <div th:if="${param.registered}" class="alert alert-success">
+            Регистрация успешна! Войдите, используя email и пароль 123.
+        </div>
+
+        <form th:action="@{/login}" method="post">
+            <div class="form-group">
+                <label for="username">Email</label>
+                <input type="email" id="username" name="username" class="form-control"
+                       placeholder="email@example.com" required autofocus>
+            </div>
+            <div class="form-group">
+                <label for="password">Пароль</label>
+                <input type="password" id="password" name="password" class="form-control"
+                       placeholder="Введите пароль" required>
+            </div>
+            <button type="submit" class="btn btn-primary">Войти</button>
+        </form>
+
+        <p style="margin-top: 16px; font-size: 12px; color: #8aa0b8;">
+            Нет аккаунта? <a href="/register" style="color: #4a7da8;">Зарегистрироваться</a>
+        </p>
+
+        <p style="margin-top: 12px; font-size: 11px; color: #a4c0d6;">
+            editor@mail.ru / 123 — Редактор<br>
+            ivanov@mail.ru / 123 — Автор
+        </p>
+    </div>
+</div>
+</body>
+</html>

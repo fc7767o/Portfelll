@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Рубрики — Редакционный портфель</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header class="header">
+    <div class="header-inner">
+        <div class="header-title">Редакционный портфель</div>
+        <nav class="header-nav">
+            <a href="/">Рабочий стол</a>
+            <a href="/articles">Статьи</a>
+            <a href="/authors">Авторы</a>
+            <a href="/rubrics" class="active">Рубрики</a>
+            <a href="/issues">Выпуски</a>
+            <a href="/logout">Выйти</a>
+        </nav>
+    </div>
+</header>
+
+<div class="container">
+    <h1 class="page-title">Рубрики</h1>
+
+    <a href="/rubrics/new" class="btn btn-primary" style="margin-bottom: 16px;">+ Добавить рубрику</a>
+
+    <div class="card">
+        <div th:if="${rubrics == null or rubrics.isEmpty()}" class="empty-state">
+            <div class="empty-state-icon">📂</div>
+            <p>Нет добавленных рубрик</p>
+        </div>
+
+        <div th:if="${rubrics != null and !rubrics.isEmpty()}">
+            <div class="table-container">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Название</th>
+                        <th>Описание</th>
+                        <th>Действия</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="rubric : ${rubrics}">
+                        <td data-label="ID" th:text="${rubric.id}">1</td>
+                        <td data-label="Название" th:text="${rubric.name}">Гражданское право</td>
+                        <td data-label="Описание" th:text="${rubric.description != null ? rubric.description : '—'}">Описание</td>
+                        <td data-label="Действия">
+                            <div class="actions">
+                                <a th:href="@{/rubrics/{id}/edit(id=${rubric.id})}" class="btn btn-sm btn-primary">Ред.</a>
+                                <form th:action="@{/rubrics/{id}/delete(id=${rubric.id})}" method="post" style="display:inline"
+                                      onsubmit="return confirm('Удалить?')">
+                                    <button type="submit" class="btn btn-sm btn-danger">Удалить</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="footer">
+    АНО «Правовое просвещение» &copy; 2026
+</div>
+</body>
+</html>

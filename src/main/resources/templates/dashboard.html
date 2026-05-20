@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Рабочий стол — Редакционный портфель</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header class="header">
+    <div class="header-inner">
+        <div class="header-title">Редакционный портфель</div>
+        <nav class="header-nav">
+            <a href="/">Рабочий стол</a>
+            <a sec:authorize="hasRole('EDITOR')" href="/articles">Статьи</a>
+            <a sec:authorize="hasRole('AUTHOR')" href="/articles/my">Мои статьи</a>
+            <a sec:authorize="hasRole('EDITOR')" href="/authors">Авторы</a>
+            <a sec:authorize="hasRole('EDITOR')" href="/rubrics">Рубрики</a>
+            <a sec:authorize="hasRole('EDITOR')" href="/issues">Выпуски</a>
+            <a href="/logout">Выйти</a>
+        </nav>
+    </div>
+</header>
+
+<div class="container">
+    <h1 class="page-title">Рабочий стол</h1>
+    <p style="color: #6b8aa8; margin-bottom: 20px;">
+        Добро пожаловать, <strong sec:authentication="name"></strong>!
+    </p>
+
+    <!-- Сводка по статусам (только для редактора) -->
+    <div sec:authorize="hasRole('EDITOR')">
+        <div class="card">
+            <div class="card-title">Сводка по статусам статей</div>
+            <div class="stats-row">
+                <div class="stat-card">
+                    <div class="stat-number" th:text="${draftCount}">0</div>
+                    <div class="stat-label">Черновик</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" th:text="${reviewCount}">0</div>
+                    <div class="stat-label">На проверке</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" th:text="${reworkCount}">0</div>
+                    <div class="stat-label">Доработка</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" th:text="${readyCount}">0</div>
+                    <div class="stat-label">Готово</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" th:text="${publishedCount}">0</div>
+                    <div class="stat-label">Опубликовано</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Выпуски в работе -->
+        <div class="card">
+            <div class="card-title">Выпуски в работе</div>
+            <ul class="issue-list">
+                <li th:each="issue : ${activeIssues}">
+                        <span>
+                            Выпуск №<span th:text="${issue.issueNumber}"></span>
+                            (<span th:text="${issue.year}"></span>)
+                            — <span th:text="${issue.status}"></span>
+                        </span>
+                    <a th:href="@{/issues/{id}/composition(id=${issue.id})}"
+                       class="btn btn-primary btn-sm">Открыть</a>
+                </li>
+            </ul>
+            <div th:if="${activeIssues == null or activeIssues.isEmpty()}" class="empty-state">
+                <div class="empty-state-icon"></div>
+                <p>Нет активных выпусков</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Приветствие для автора -->
+    <div sec:authorize="hasRole('AUTHOR')">
+        <div class="card">
+            <div class="card-title">Добро пожаловать!</div>
+            <p style="color: #6b8aa8; line-height: 1.6;">
+                Здесь вы можете управлять своими статьями.
+                Перейдите в раздел <a href="/articles/my" style="color: #2b6da8;">«Мои статьи»</a>,
+                чтобы просмотреть, создать или отправить статью на проверку редактору.
+            </p>
+            <a href="/articles/new" class="btn btn-primary" style="margin-top: 10px;">+ Написать новую статью</a>
+        </div>
+    </div>
+</div>
+
+<div class="footer">
+    АНО «Правовое просвещение» &copy; 2026
+</div>
+</body>
+</html>

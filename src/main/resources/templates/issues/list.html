@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Выпуски — Редакционный портфель</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header class="header">
+    <div class="header-inner">
+        <div class="header-title">Редакционный портфель</div>
+        <nav class="header-nav">
+            <a href="/">Рабочий стол</a>
+            <a href="/articles">Статьи</a>
+            <a href="/authors">Авторы</a>
+            <a href="/rubrics">Рубрики</a>
+            <a href="/issues" class="active">Выпуски</a>
+            <a href="/logout">Выйти</a>
+        </nav>
+    </div>
+</header>
+
+<div class="container">
+    <h1 class="page-title">Выпуски</h1>
+
+    <a href="/issues/new" class="btn btn-primary" style="margin-bottom: 16px;">+ Создать выпуск</a>
+
+    <div class="card">
+        <div th:if="${issues == null or issues.isEmpty()}" class="empty-state">
+            <div class="empty-state-icon">📚</div>
+            <p>Нет созданных выпусков</p>
+        </div>
+
+        <div th:if="${issues != null and !issues.isEmpty()}">
+            <div class="table-container">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Номер</th>
+                        <th>Год</th>
+                        <th>Дата выхода</th>
+                        <th>Статус</th>
+                        <th>Описание</th>
+                        <th>Действия</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="issue : ${issues}">
+                        <td data-label="ID" th:text="${issue.id}">1</td>
+                        <td data-label="Номер" th:text="${issue.issueNumber}">1</td>
+                        <td data-label="Год" th:text="${issue.year}">2026</td>
+                        <td data-label="Дата выхода" th:text="${issue.publicationDate != null ? #temporals.format(issue.publicationDate, 'dd.MM.yyyy') : '—'}">—</td>
+                        <td data-label="Статус">
+            <span class="badge"
+                  th:classappend="${issue.status == 'Формируется' ? 'badge-review'
+                      : (issue.status == 'Опубликован' ? 'badge-ready' : 'badge-draft')}"
+                  th:text="${issue.status}">Статус</span>
+                        </td>
+                        <td data-label="Описание" th:text="${issue.description != null ? issue.description : '—'}">Описание</td>
+                        <td data-label="Действия">
+                            <div class="actions">
+                                <a th:href="@{/issues/{id}/composition(id=${issue.id})}" class="btn btn-sm btn-primary">Состав</a>
+                                <form th:if="${issue.status == 'Формируется'}"
+                                      th:action="@{/issues/{id}/publish(id=${issue.id})}" method="post" style="display:inline">
+                                    <button type="submit" class="btn btn-sm btn-success"
+                                            onclick="return confirm('Опубликовать?')">Опубл.</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="footer">
+    АНО «Правовое просвещение» &copy; 2026
+</div>
+</body>
+</html>

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Состав выпуска — Редакционный портфель</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header class="header">
+  <div class="header-inner">
+    <div class="header-title">Редакционный портфель</div>
+    <nav class="header-nav">
+      <a href="/">Рабочий стол</a>
+      <a href="/articles">Статьи</a>
+      <a href="/authors">Авторы</a>
+      <a href="/rubrics">Рубрики</a>
+      <a href="/issues" class="active">Выпуски</a>
+      <a href="/logout">Выйти</a>
+    </nav>
+  </div>
+</header>
+
+<div class="container">
+  <h1 class="page-title">
+    Выпуск №<span th:text="${issue.issueNumber}"></span>
+    (<span th:text="${issue.year}"></span>)
+    — <span th:text="${issue.status}"></span>
+  </h1>
+
+  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+
+    <!-- Доступные статьи -->
+    <div class="card">
+      <div class="card-title">Доступные готовые статьи</div>
+
+      <div th:if="${readyArticles == null or readyArticles.isEmpty()}" class="empty-state">
+        <p>Нет готовых к публикации статей</p>
+      </div>
+
+      <div th:if="${readyArticles != null and !readyArticles.isEmpty()}">
+        <div th:each="article : ${readyArticles}" style="padding: 8px 0; border-bottom: 1px solid #eef4f9; display: flex; justify-content: space-between; align-items: center;">
+          <div style="flex: 1;">
+            <strong style="font-size: 13px;" th:text="${article.title}">Название</strong>
+            <div style="font-size: 11px; color: #8aa8c0;" th:text="${article.author.fullName}">Автор</div>
+          </div>
+          <form th:action="@{/issues/{issueId}/add-article/{articleId}(issueId=${issue.id}, articleId=${article.id})}"
+                method="post">
+            <button type="submit" class="btn btn-sm btn-primary">+ Добавить</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Состав выпуска -->
+    <div class="card">
+      <div class="card-title">Состав выпуска</div>
+
+      <div th:if="${issueArticles == null or issueArticles.isEmpty()}" class="empty-state">
+        <p>Выпуск пока пуст</p>
+      </div>
+
+      <div th:if="${issueArticles != null and !issueArticles.isEmpty()}">
+        <div th:each="article, iterStat : ${issueArticles}"
+             style="padding: 8px 0; border-bottom: 1px solid #eef4f9; display: flex; justify-content: space-between; align-items: center;">
+          <div style="flex: 1;">
+            <span style="font-weight: 600; color: #4a7da8; margin-right: 6px;" th:text="${iterStat.index + 1}">1.</span>
+            <strong style="font-size: 13px;" th:text="${article.title}">Название</strong>
+          </div>
+          <form th:action="@{/issues/{issueId}/remove-article/{articleId}(issueId=${issue.id}, articleId=${article.id})}"
+                method="post">
+            <button type="submit" class="btn btn-sm btn-danger">Убрать</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <a href="/issues" class="btn btn-sm btn-link" style="margin-top: 12px;">← Назад к списку выпусков</a>
+</div>
+
+<div class="footer">
+  АНО «Правовое просвещение» &copy; 2026
+</div>
+</body>
+</html>

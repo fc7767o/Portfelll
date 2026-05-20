@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${article.id == null ? 'Новая статья' : 'Редактирование статьи'}">Статья</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header class="header">
+    <div class="header-inner">
+        <div class="header-title">Редакционный портфель</div>
+        <nav class="header-nav">
+            <a href="/">Рабочий стол</a>
+            <a sec:authorize="hasRole('EDITOR')" href="/articles">Статьи</a>
+            <a sec:authorize="hasRole('AUTHOR')" href="/articles/my">Мои статьи</a>
+            <a sec:authorize="hasRole('EDITOR')" href="/authors">Авторы</a>
+            <a sec:authorize="hasRole('EDITOR')" href="/rubrics">Рубрики</a>
+            <a sec:authorize="hasRole('EDITOR')" href="/issues">Выпуски</a>
+            <a href="/logout">Выйти</a>
+        </nav>
+    </div>
+</header>
+
+<div class="container">
+    <h1 class="page-title" th:text="${article.id == null ? 'Новая статья' : 'Редактирование статьи'}">Статья</h1>
+
+    <div class="card">
+        <form th:action="${article.id == null ? '/articles' : '/articles/' + article.id}"
+              th:object="${article}" method="post">
+            <input type="hidden" th:if="${article.id != null}" name="id" th:value="${article.id}">
+
+            <div class="form-group">
+                <label>Заголовок</label>
+                <input type="text" th:field="*{title}" class="form-control"
+                       placeholder="Введите название статьи" required>
+            </div>
+
+            <div class="form-group">
+                <label>Аннотация</label>
+                <textarea th:field="*{annotation}" class="form-control"
+                          placeholder="Краткое описание (2-4 предложения)"></textarea>
+            </div>
+
+            <div class="form-group">
+                <label>Ключевые слова</label>
+                <input type="text" th:field="*{keywords}" class="form-control"
+                       placeholder="Через запятую: налоги, НК РФ, изменения">
+            </div>
+
+            <div class="form-group">
+                <label>Рубрика</label>
+                <select name="rubricId" class="form-control" required>
+                    <option value="">Выберите рубрику</option>
+                    <option th:each="r : ${rubrics}" th:value="${r.id}"
+                            th:text="${r.name}"
+                            th:selected="${article.rubric != null and article.rubric.id == r.id}"></option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Файл (PDF)</label>
+                <input type="text" th:field="*{filepath}" class="form-control"
+                       placeholder="Путь к файлу или ссылка">
+            </div>
+
+            <!-- Комментарий редактора -->
+            <div class="form-group" sec:authorize="hasRole('EDITOR')">
+                <label>Комментарий редактора</label>
+                <textarea th:field="*{comment}" class="form-control"
+                          placeholder="Замечания к статье (что нужно доработать)"></textarea>
+            </div>
+
+            <!-- Для автора: показать комментарий, но не давать редактировать -->
+            <div class="form-group" sec:authorize="hasRole('AUTHOR')" th:if="${article.comment != null and !article.comment.isEmpty()}">
+                <label>Комментарий редактора</label>
+                <div style="padding: 10px 14px; background: #fef9ed; border: 1px solid #f0dcc0; border-radius: 4px; font-size: 13px; color: #8a6d3b;"
+                     th:text="${article.comment}"></div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Сохранить</button>
+                <a href="javascript:history.back()" class="btn btn-sm btn-link">Отмена</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="footer">
+    АНО «Правовое просвещение» &copy; 2026
+</div>
+</body>
+</html>
